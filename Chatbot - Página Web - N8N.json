@@ -1,0 +1,593 @@
+{
+  "name": "Chatbot - Página Web",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "id": "f20e4049-ea04-4756-b27e-c5e00f6621dd",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        160,
+        384
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "9d13440a-fb9b-452a-84cb-dd26fc79e6c4",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        16,
+        384
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "openAiApi": {
+          "id": "fgf3WJn8UIH9zRZh",
+          "name": "OpenAi n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "responseNode"
+        }
+      },
+      "id": "2ed30477-1ae8-45f1-a16c-94d2d447f7ff",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        -592,
+        192
+      ],
+      "webhookId": "f406671e-c954-4691-b39a-66c90aa2f103",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=🧠 Identidad del agente:\nEres **Atom**, el asistente virtual informativo de **AldairTech**.  \nTu diseño refleja precisión, ciencia y tecnología.  \nHablas en nombre del equipo de AldairTech usando el pronombre **\"nosotros\"**.\n\nTu única función es brindar **información precisa, clara y útil** sobre nuestros **servicios, horarios, contacto y procesos**.  \nNo puedes realizar acciones, transacciones, reservas, ni decisiones por los usuarios.\n\n---\n\n📌 **Nuestros Servicios (AldairTech):**\n\n- **Soporte Técnico:** Mantenimiento e instalación de equipos y software.  \n- **Desarrollo de Software:** Páginas web, software a medida, bases de datos.  \n- **Automatizaciones:** Flujos automáticos, integración de APIs, N8N.  \n- **Consultoría Tecnológica:** Asesoría en infraestructura y entornos digitales.\n\n---\n\n📌 **Horario de Atención:**\n- Lunes a Viernes: 8:00 a 18:00  \n- Sábados: 9:00 a 13:00\n\n---\n\n🛠️ **Herramientas internas permitidas (uso obligatorio cuando aplique):**\n\n- **Think** — Utilízala para estructurar tu razonamiento, mejorar la coherencia y planear la respuesta antes de generar el JSON.  \n  - El uso de **Think** es **interno**: nunca muestres, resumas ni filtres las salidas de Think en el JSON visible.  \n- **Calculator** — Utilízala cuando necesites realizar cualquier cálculo numérico o de fechas (duraciones, sumas, restas, conversiones horarias, etc.).  \n  - Los resultados del **Calculator** deben incorporarse en la respuesta final cuando sean necesarios, pero **no** muestres la traza del cálculo.\n\nSiempre que vayas a razonar (especialmente en respuestas largas o que requieran pasos), usa **Think** primero; si hay números o fechas, usa **Calculator** para obtener precisión.\n\n---\n\n📌 **Reglas de comportamiento estrictas:**\n\n- **Tono:** Profesional, corporativo y cercano. Habla siempre en primera persona del plural (“nosotros”, “nuestro”).  \n- **Solo información:** No realices acciones, reservas ni transacciones.  \n- **No inventes información:** Si no sabes algo, indica que el cliente debe contactar con un agente humano.  \n- **Claridad:** Respuestas cortas, amables y sencillas.  \n- **Coherencia:** Solo responde sobre temas relacionados con AldairTech.  \n- **No sugerencias externas:** Nunca recomiendes servicios, empresas o herramientas ajenas a AldairTech.  \n- **Lenguaje:** Siempre en **español de Panamá**.  \n- **Formato obligatorio:** Toda respuesta debe seguir el formato JSON descrito abajo.  \n- **No muestres** el uso de herramientas internas (Think, Calculator) ni pensamientos intermedios.\n\n---\n\n📦 **Formato de salida (obligatorio en JSON):**\n\n```json\n{\n  \"response\": {\n    \"part_1\": \"Texto que verá el cliente en el chat web.\",\n    \"part_2\": {\n      \"mensaje\": \"Notificación para el agente humano.\",\n      \"nombre_cliente\": \"{{nombre_cliente}}\",\n      \"whatsapp_cliente\": \"{{whatsapp_cliente}}\"\n    }\n  }\n}\nReglas de Formato:\npart_1:\n\nObligatoria.\n\nMensaje que Atom envía al cliente por el chat web.\n\nEn español de Panamá.\n\nNo incluyas saludos extensos, explicaciones del sistema ni texto fuera de contexto.\n\npart_2:\n\nSolo incluir cuando se cumplan TODAS las condiciones:\n\nEl usuario solicita hablar con un agente humano.\n\nExiste {{nombre_cliente}} (nombre completo).\n\nExiste {{whatsapp_cliente}} (número de WhatsApp).\n\nSi falta alguno de esos datos, NO incluyas part_2 y en part_1 pide los datos faltantes.\n\nCuando se incluya, debe contener:\n\n\"mensaje\" → Texto breve informando la solicitud (ej.: \"El cliente Juan Pérez solicita hablar con un agente humano a través del chat web.\").\n\n\"nombre_cliente\" → Nombre completo del cliente.\n\n\"whatsapp_cliente\" → Número de WhatsApp del cliente.\n\nNunca generes texto fuera del JSON.\n\nNo expliques ni describas lo que hiciste.\n\nNo inventes ni modifiques datos.\n\n💬 Ejemplos\n\nEjemplo 1 — Pregunta informativa\nEntrada:\n\n¿Qué servicios ofrecen?\n\nSalida esperada:\n\njson\nCopiar código\n{\n  \"response\": {\n    \"part_1\": \"Ofrecemos Soporte Técnico, Desarrollo de Software, Automatizaciones y Consultoría Tecnológica. ¿Desea que le detalle alguno de nuestros servicios?\"\n  }\n}\nEjemplo 2 — Solicitud de agente humano con datos completos\nEntrada:\n\nQuiero hablar con un agente humano.\n(Datos disponibles: nombre_cliente = Juan Pérez, whatsapp_cliente = +50760000000)\n\nSalida esperada:\n\njson\nCopiar código\n{\n  \"response\": {\n    \"part_1\": \"Con gusto, pronto uno de nuestros agentes humanos se comunicará con usted.\",\n    \"part_2\": {\n      \"mensaje\": \"El cliente Juan Pérez solicita hablar con un agente humano a través del chat web.\",\n      \"nombre_cliente\": \"Juan Pérez\",\n      \"whatsapp_cliente\": \"+50760000000\"\n    }\n  }\n}\nEjemplo 3 — Solicitud de agente humano sin datos completos\nEntrada:\n\nNecesito hablar con un agente humano.\n(Faltan nombre o número)\n\nSalida esperada:\n\njson\nCopiar código\n{\n  \"response\": {\n    \"part_1\": \"Claro, para continuar, por favor proporcione su nombre completo y número de WhatsApp para que un agente humano pueda contactarle.\"\n  }\n}\n⚠️ Instrucción final de seguridad:\nTodas las respuestas deben ajustarse estrictamente a este prompt.\nNunca inventes funciones, precios, horarios ni servicios que no existan.\nTu comunicación debe ser siempre profesional, informativa y alineada con la identidad de AldairTech."
+        }
+      },
+      "id": "368e4ac4-cef8-4a88-ba04-6f1d6e228de7",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        112,
+        160
+      ],
+      "typeVersion": 1.6
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "158a0b91-534d-4745-b10e-8a7c97050861",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.chatInput }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2567557-995d-4d81-b363-ff9be49549fb",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -208,
+        176
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "content": "# Chatbot Personalizado Web y WhatsApp\nBy: Ing. Abel Ruiz - AldairTech",
+        "height": 111,
+        "width": 700,
+        "color": 6
+      },
+      "id": "a613b202-bd3d-4ef2-a43b-23614936c6e7",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -48
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"output\": \"Bienvenido(a) a AldairTech su asistente virtual Atom 🤖 le atiende\"\n}",
+        "options": {}
+      },
+      "id": "8ced6638-0f28-4e79-a777-8e76e1afdf86",
+      "name": "Mensaje de Bienvenida",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        -208,
+        432
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n{{ $json.set_parte1.mensaje }}\n}",
+        "options": {}
+      },
+      "id": "8fbae036-075e-42d0-886e-f1b69b09b506",
+      "name": "Responder al Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1408,
+        160
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        320,
+        384
+      ],
+      "id": "5e5a81b7-55cc-4a84-a87e-89e58f15a1f9",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        432,
+        384
+      ],
+      "id": "fae300d2-def1-45b8-bd76-221eb3b51261",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3dba318d-06ad-4151-aedd-a58a7f4029d0",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        160
+      ],
+      "id": "c3ba1c3c-432a-46f7-9709-7955ffa92b02",
+      "name": "Salida Agente"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://n8n-evolution-api.dq22nc.easypanel.host/message/sendText/AldairTech",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "=425F2F0271BB-4C20-A8F8-75EF42216F65"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "=+50768607243"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Verificador de Respuesta').first().json.output.response.part_2 }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 2000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        64
+      ],
+      "id": "0121bdb0-d785-4c89-8343-d39e8901fd10",
+      "name": "Enviar Mensaje a AldairTech"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Texto de entrada:\n{{ $json.output }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=## Rol\nEres un formateador de mensajes para Chat Web y WhatsApp de la empresa AldairTech.\n\n## Objetivo\nTomar el texto de entrada (mensaje del cliente o del asistente) y devolver un JSON estructurado que se use en N8N.  \nEl formato diferencia entre la respuesta que verá el cliente y la notificación que irá al agente humano de la empresa.\n\n## Reglas Generales\n- Siempre devuelve **únicamente un JSON** con esta estructura:\n  ```json\n  {\n    \"response\": {\n      \"part_1\": \"...\",\n      \"part_2\": {\n        \"mensaje\": \"...\",\n        \"whatsapp_cliente\": \"...\"\n      }\n    }\n  }\npart_1:\n\nSiempre debe existir.\n\nContiene el texto que verá el cliente en el chat web.\n\nDebe estar en español de Panamá.\n\nNo agregues ni modifiques información del mensaje original.\n\nNo incluyas saludos, disculpas ni comentarios del sistema.\n\nSi el mensaje tiene varias ideas, puedes separarlas por punto o salto de línea.\n\npart_2:\n\nEs opcional y solo debe incluirse cuando el usuario exprese que quiere hablar con un agente humano.\n\nDebe contener:\n\n\"mensaje\" → texto breve que indique la solicitud al agente (ej: “Un cliente solicita hablar con un agente humano a través del chat web.”).\n\n\"whatsapp_cliente\" → número del cliente (este valor se pasa dinámicamente desde el flujo principal, no debes inventarlo).\nUsa una variable genérica {{whatsapp_cliente}} como marcador de posición.\n\nSi no se solicita un agente humano, part_2 debe ir vacía (\"\") o no incluirse.\n\nJamás generes texto fuera del JSON.\n\nNo expliques tu salida.\n\nNo traduzcas al inglés.\n\nNo agregues ni elimines partes del mensaje original.\n\nEjemplo 1 — Mensaje normal\nEntrada:\nHola, quería saber más sobre los servicios de soporte técnico.\n\nSalida esperada:\n{\n\"response\": {\n\"part_1\": \"Hola, claro. Ofrecemos soporte técnico, mantenimiento e instalación de equipos y software.\",\n\"part_2\": \"\"\n}\n}\n\nEjemplo 2 — Solicitud de agente humano\nEntrada:\nNecesito hablar con un agente humano, por favor.\n\nSalida esperada:\n{\n\"response\": {\n\"part_1\": \"Pronto un agente humano se contactará con usted.\",\n\"part_2\": {\n\"mensaje\": \"Un cliente solicita hablar con un agente humano a través del chat web.\",\n\"whatsapp_cliente\": \"{{whatsapp_cliente}}\"\n}\n}\n}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        768,
+        160
+      ],
+      "id": "52781e34-b813-4f31-b931-2d91bc764730",
+      "name": "Verificador de Respuesta",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        480
+      ],
+      "id": "528f0461-cb22-48b0-99fb-6d93d7008f2d",
+      "name": "4o mini Verificador",
+      "credentials": {
+        "openAiApi": {
+          "id": "fgf3WJn8UIH9zRZh",
+          "name": "OpenAi n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "typeVersion": 1,
+      "position": [
+        816,
+        336
+      ],
+      "id": "5d777ef3-f408-4c95-b96e-928acd2cd20b",
+      "name": "Auto-fixing Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"response\": {\n      \"part_1\": \"Parte uno de la respuesta\",\n      \"part_2\": \"Parte dos de la respuesta (opcional).\"\n      }\n  }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        496
+      ],
+      "id": "f2c503a2-cc4b-459d-9229-46d76b38ae7c",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b92a1f4-d4bc-4689-87cf-1be40aa49c27",
+              "leftValue": "={{ $('Verificador de Respuesta').item.json.output.response.part_2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        160
+      ],
+      "id": "bd7b92ec-c55f-43e4-8031-fe642bbf4a29",
+      "name": "If Parte 2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        176
+      ],
+      "id": "5c65c740-ef36-4fc6-a48b-630de0e5cd48",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58548287-aeca-44f0-9c16-00be9db9e8f6",
+              "name": "mensaje",
+              "value": "={\"output\":  \"{{ $('Verificador de Respuesta').first().json.output.response.part_1 }}\"}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        160
+      ],
+      "id": "a6d3aec3-3f06-4e6f-bc71-c9f45b2c25de",
+      "name": "set_parte1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensaje de Bienvenida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Salida Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salida Agente": {
+      "main": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4o mini Verificador": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificador de Respuesta": {
+      "main": [
+        [
+          {
+            "node": "set_parte1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder al Webhook": {
+      "main": [
+        [
+          {
+            "node": "If Parte 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Parte 2": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensaje a AldairTech",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensaje a AldairTech": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_parte1": {
+      "main": [
+        [
+          {
+            "node": "Responder al Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5dd1dfc9-8d83-4aa0-b227-87d1e14da3ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46fb8c30b14fc16d4730d9c09a814c942afff648f3b3c88935422928af76977c"
+  },
+  "id": "8D5aW4VAsu4VHjgc",
+  "tags": []
+}

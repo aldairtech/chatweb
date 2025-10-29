@@ -1,0 +1,215 @@
+<?php
+/**
+ * Footer + Chat Widget AldairTech
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+?>
+
+<?php astra_content_bottom(); ?>
+    </div> <!-- ast-container -->
+    </div><!-- #content -->
+<?php
+    astra_content_after();
+    astra_footer_before();
+    astra_footer();
+    astra_footer_after();
+?>
+    </div><!-- #page -->
+<?php
+    astra_body_bottom();
+    wp_footer();
+?>
+
+<!---------- Chatbot Widget AldairTech ---------->
+<script>
+window.ChatWidgetConfig = {
+    webhook: {
+        url: 'https://n8n-n8n.dq22nc.easypanel.host/webhook/f406671e-c954-4691-b39a-66c90aa2f103/chat',
+        route: 'general'
+    },
+    branding: {
+        logo: 'https://n8n-aldairtech.dq22nc.easypanel.host/wp-content/uploads/2025/10/atom_nombre_sin_fondo.png',
+        name: 'AldairTech',
+        welcomeText: 'Hola, Soy Atom',
+        responseTimeText: 'Escríbenos'
+    },
+    style: {
+        primaryColor: '#7bbf29',
+        secondaryColor: '#6b3fd4',
+        backgroundColor: '#fff',
+        fontColor: '#333'
+    }
+};
+</script>
+
+<script>
+(function(){
+    const config = window.ChatWidgetConfig;
+    if(!window.N8NChatWidgetInitialized) window.N8NChatWidgetInitialized=true;
+    else return;
+
+    let currentSessionId = '';
+
+    const widget = document.createElement('div');
+    widget.className='n8n-chat-widget';
+    document.body.appendChild(widget);
+
+    // Botón principal
+    const toggleButton = document.createElement('button');
+    toggleButton.className='chat-toggle position-left';
+    toggleButton.style.background=`url('${config.branding.logo}') no-repeat center/contain`;
+    widget.appendChild(toggleButton);
+
+    // Mensaje flotante
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chat-tooltip';
+    tooltip.textContent = '¿En qué puedo ayudarte?';
+    widget.appendChild(tooltip);
+
+    // Menú con iconos + nombres debajo
+    const menu = document.createElement('div');
+    menu.className='chat-menu';
+    menu.style.display='none';
+    menu.innerHTML=`
+        <div class="menu-item">
+            <button class="menu-chatai" style="background:transparent;">
+                <img src="https://n8n-aldairtech.dq22nc.easypanel.host/wp-content/uploads/2025/10/atom_sin_fondo.png" alt="ChatAI">
+            </button>
+            <span class="menu-label">ChatAI</span>
+        </div>
+        <div class="menu-item">
+            <a href="https://wa.me/+50768607243" target="_blank" class="menu-whatsapp">
+                <img src="https://n8n-aldairtech.dq22nc.easypanel.host/wp-content/uploads/2025/10/whatsapp_logo.png" alt="WhatsApp">
+            </a>
+            <span class="menu-label">WhatsApp</span>
+        </div>
+        <div class="menu-item">
+            <a href="https://www.instagram.com/aldairtech" target="_blank" class="menu-instagram">
+                <img src="https://n8n-aldairtech.dq22nc.easypanel.host/wp-content/uploads/2025/10/instagram_logo.png" alt="Instagram">
+            </a>
+            <span class="menu-label">Instagram</span>
+        </div>
+        <div class="menu-item">
+            <a href="https://www.tiktok.com/aldairtech" target="_blank" class="menu-tiktok">
+                <img src="https://n8n-aldairtech.dq22nc.easypanel.host/wp-content/uploads/2025/10/tiktok_logo1.png" alt="TikTok">
+            </a>
+            <span class="menu-label">TikTok</span>
+        </div>
+    `;
+    widget.appendChild(menu);
+
+    // Ventana del chat
+    const chat = document.createElement('div');
+    chat.className='chat-container';
+    chat.style.display='none';
+    chat.innerHTML=`
+        <div class="chat-header">
+            <span>${config.branding.name}</span>
+            <button class="chat-close">×</button>
+        </div>
+        <div class="chat-messages"></div>
+        <div class="chat-input">
+            <textarea placeholder="Escribe tu mensaje..." rows="1"></textarea>
+            <button type="submit">Enviar</button>
+        </div>
+    `;
+    widget.appendChild(chat);
+
+    // Estilos CSS
+    const styles=document.createElement('style');
+    styles.textContent=`
+    .n8n-chat-widget { position:fixed; bottom:20px; left:20px; z-index:1000; font-family:sans-serif; }
+    .chat-toggle { width:75px; height:75px; border-radius:50%; border:none; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition: transform 0.3s; background-size:60%; position:relative; }
+    .chat-toggle:hover { transform:scale(1.1); }
+    .chat-tooltip { position:absolute; left:90px; bottom:30px; background:#fff; color:#333; border:1px solid #ccc; border-radius:8px; padding:8px 12px; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.1); white-space:nowrap; opacity:0; transform:translateY(10px); pointer-events:none; transition: all 0.3s ease; animation: tooltipFade 10s infinite; }
+    @keyframes tooltipFade { 0%,80%{opacity:0; transform:translateY(10px);} 85%,95%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(10px);} }
+    .n8n-chat-widget:hover .chat-tooltip { opacity:1; transform:translateY(0); animation:none; }
+    .chat-menu { display:flex; flex-direction:column; gap:10px; margin-bottom:10px; animation: fadeIn 0.3s; position:absolute; bottom:85px; left:0; }
+    .chat-menu .menu-item { display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .chat-menu .menu-label { font-size:12px; color:#1c3388; text-align:center; }
+    .chat-menu button, .chat-menu a { width:60px; height:60px; display:flex; align-items:center; justify-content:center; border:none; border-radius:50%; cursor:pointer; text-decoration:none; transition: transform 0.2s, box-shadow 0.2s; background:transparent; padding:0; }
+    .chat-menu button img, .chat-menu a img { width:42px; height:42px; }
+    .chat-menu button:hover, .chat-menu a:hover { transform:scale(1.15); box-shadow:0 0 10px rgba(123,191,41,0.4); }
+    .chat-container { width:320px; height:450px; background:${config.style.backgroundColor}; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.15); display:flex; flex-direction:column; overflow:hidden; animation: fadeIn 0.3s; position:absolute; bottom:90px; left:0; }
+    .chat-header { padding:12px; background:${config.style.primaryColor}; color:#fff; display:flex; justify-content:space-between; align-items:center; }
+    .chat-header button { background:none; border:none; color:#fff; font-size:18px; cursor:pointer; }
+    .chat-messages { flex:1; overflow-y:auto; padding:12px; background:#f9f9f9; }
+    .chat-messages::-webkit-scrollbar { width:6px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(133,79,255,0.3); border-radius:3px; }
+    .chat-input { display:flex; gap:6px; padding:8px; border-top:1px solid #ddd; }
+    .chat-input textarea { flex:1; border:1px solid #ccc; border-radius:6px; padding:6px; }
+    .chat-input button { padding:6px 12px; border:none; border-radius:6px; background:${config.style.primaryColor}; color:white; cursor:pointer; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+    @media (max-width:600px){ .chat-tooltip { display:none; } }
+    `;
+    document.head.appendChild(styles);
+
+    // Eventos
+    toggleButton.addEventListener('click',()=>{ menu.style.display = menu.style.display==='none' ? 'flex' : 'none'; });
+    menu.querySelector('.menu-chatai').addEventListener('click',()=>{ menu.style.display='none'; chat.style.display='flex'; startNewConversation(); });
+    chat.querySelector('.chat-close').addEventListener('click',()=>{ chat.style.display='none'; menu.style.display='flex'; });
+
+    const sendButton=chat.querySelector('button[type="submit"]');
+    const textarea=chat.querySelector('textarea');
+    const messagesContainer=chat.querySelector('.chat-messages');
+
+    function generateUUID(){ return crypto.randomUUID(); }
+
+    async function startNewConversation(){
+        currentSessionId=generateUUID();
+        const data=[{action:"loadPreviousSession",sessionId:currentSessionId,route:config.webhook.route,metadata:{}}];
+        try{
+            const res=await fetch(config.webhook.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+            const json=await res.json();
+            if(json && (json[0]?.output || json.output)){
+                const botDiv=document.createElement('div');
+                botDiv.textContent=json[0]?.output||json.output;
+                botDiv.style.background='#f0f0f0';
+                botDiv.style.padding='4px';
+                botDiv.style.margin='4px';
+                botDiv.style.borderRadius='6px';
+                messagesContainer.appendChild(botDiv);
+            }
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }catch(e){console.error(e);}
+    }
+
+    async function sendMessage(message){
+        const userDiv=document.createElement('div');
+        userDiv.textContent=message;
+        userDiv.style.textAlign='right';
+        userDiv.style.margin='4px';
+        userDiv.style.padding='4px';
+        userDiv.style.background=config.style.primaryColor;
+        userDiv.style.color='white';
+        userDiv.style.borderRadius='6px';
+        messagesContainer.appendChild(userDiv);
+        messagesContainer.scrollTop=messagesContainer.scrollHeight;
+
+        const data={action:"sendMessage",sessionId:currentSessionId,route:config.webhook.route,chatInput:message,metadata:{}};
+        try{
+            const res=await fetch(config.webhook.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+            const json=await res.json();
+            const botDiv=document.createElement('div');
+            botDiv.textContent=json.output||'Hola!';
+            botDiv.style.background='#f0f0f0';
+            botDiv.style.padding='4px';
+            botDiv.style.margin='4px';
+            botDiv.style.borderRadius='6px';
+            messagesContainer.appendChild(botDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }catch(e){console.error(e);}
+    }
+
+    sendButton.addEventListener('click',()=>{ const m=textarea.value.trim(); if(m){sendMessage(m); textarea.value='';} });
+    textarea.addEventListener('keypress',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); const m=textarea.value.trim(); if(m){sendMessage(m); textarea.value='';} } });
+
+})();
+</script>
+<!---------- End Chatbot Widget ---------->
+
+</body>
+</html>
